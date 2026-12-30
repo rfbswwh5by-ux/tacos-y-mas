@@ -11,7 +11,6 @@ export default function GallerySection({ photos = GALLERY }) {
           <SectionHeading
             eyebrow="The room & the food"
             title="A look inside"
-            intro="Placeholder photos for now — the owner can swap in real shots from the dining room and the truck."
           />
         </div>
 
@@ -33,9 +32,6 @@ export default function GallerySection({ photos = GALLERY }) {
                   className="h-full w-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.06]"
                   fittingType="fill"
                 />
-                <span className="absolute left-2.5 top-2.5 rounded-full bg-ink/70 px-2 py-1 text-[0.5rem] font-bold uppercase tracking-[0.16em] text-cream/90 backdrop-blur-sm">
-                  Placeholder
-                </span>
               </figure>
             </Reveal>
           ))}

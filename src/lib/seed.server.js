@@ -48,7 +48,7 @@ async function runSeed(sr) {
         title: photo.title,
         image_url: photo.image_url,
         category: photo.category || "food",
-        sort_order: index + 1,
+        sort_order: photo.sort_order ?? index,
       });
     }
   }
