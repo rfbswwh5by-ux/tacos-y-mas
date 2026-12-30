@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MENU_CATEGORIES } from "@/lib/menuCategories";
 
-// Sticky header (64px) + tab bar (~58px) + a little breathing room.
-const STICKY_OFFSET = 140;
+// Breathing room between the bottom of the sticky category bar and the heading.
+const HEADING_GAP = 16;
+
+function stickyOffset() {
+  const bar = document.querySelector('[aria-label="Menu categories"]');
+  const wrap = bar?.closest(".sticky") || bar?.parentElement;
+  if (!wrap) return 140;
+  const rect = wrap.getBoundingClientRect();
+  // When the bar is stuck, its bottom is the line content should sit under.
+  // Before it sticks, use its height plus the header above it.
+  const stuckTop = Number.parseFloat(getComputedStyle(wrap).top) || 0;
+  const height = rect.height || 58;
+  const bottom = rect.top <= stuckTop + 1 ? rect.bottom : stuckTop + height;
+  return Math.round(bottom + HEADING_GAP);
+}
 
 export default function MenuTabBar({ categories, hasSpecials }) {
   const tabs = useMemo(
@@ -15,59 +28,131 @@ export default function MenuTabBar({ categories, hasSpecials }) {
 
   const [active, setActive] = useState(tabs[0]?.id);
   const trackRef = useRef(null);
-  const lockRef = useRef(0);
+  const lockRef = useRef(false);
+  const targetRef = useRef(null);
+  const unlockTimer = useRef(0);
+  const rafRef = useRef(0);
 
-  // Reading 13 heading positions is cheap and gives the true answer; the
-  // observer only tells us *when* to look, so nothing runs per scroll frame.
+  const sectionTop = useCallback((id) => {
+    const node = document.getElementById(`menu-${id}`);
+    if (!node) return null;
+    return node.getBoundingClientRect().top + window.scrollY;
+  }, []);
+
   const sync = useCallback(() => {
+    if (lockRef.current) return;
+    const offset = stickyOffset();
+    const line = window.scrollY + offset;
     let current = tabs[0]?.id;
-    tabs.forEach((tab) => {
-      const node = document.getElementById(`menu-${tab.id}`);
-      if (!node) return;
-      if (node.getBoundingClientRect().top - STICKY_OFFSET <= 1) current = tab.id;
-    });
-    setActive(current);
-  }, [tabs]);
+    for (const tab of tabs) {
+      const top = sectionTop(tab.id);
+      if (top == null) continue;
+      if (top - line <= 2) current = tab.id;
+    }
+    // At the bottom of the page the last sections may never reach the line.
+    const doc = document.documentElement;
+    if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
+      current = tabs[tabs.length - 1]?.id || current;
+    }
+    setActive((prev) => (prev === current ? prev : current));
+  }, [tabs, sectionTop]);
 
   useEffect(() => {
-    const nodes = tabs
-      .map((tab) => document.getElementById(`menu-${tab.id}`))
-      .filter(Boolean);
-    if (nodes.length === 0) return undefined;
-
-    const observer = new IntersectionObserver(
-      () => {
-        if (Date.now() < lockRef.current) return;
+    const onScroll = () => {
+      if (rafRef.current) return;
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = 0;
+        if (lockRef.current) {
+          const target = targetRef.current;
+          if (!target) return;
+          const dest = sectionTop(target);
+          if (dest == null) return;
+          const want = Math.max(0, dest - stickyOffset());
+          if (Math.abs(window.scrollY - want) <= 3) {
+            lockRef.current = false;
+            targetRef.current = null;
+            setActive(target);
+          }
+          return;
+        }
         sync();
-      },
-      { rootMargin: `-${STICKY_OFFSET}px 0px -60% 0px`, threshold: 0 },
-    );
-
-    nodes.forEach((node) => observer.observe(node));
+      });
+    };
+    const onScrollEnd = () => {
+      if (!lockRef.current) {
+        sync();
+        return;
+      }
+      const target = targetRef.current;
+      lockRef.current = false;
+      targetRef.current = null;
+      if (target) setActive(target);
+      else sync();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", onScrollEnd);
+    window.addEventListener("resize", sync);
     sync();
-    return () => observer.disconnect();
-  }, [tabs, sync]);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("resize", sync);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      window.clearTimeout(unlockTimer.current);
+    };
+  }, [sync, sectionTop]);
 
+  // Keep the active pill visible inside the horizontal track.
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || !active) return;
     const button = track.querySelector(`[data-tab="${active}"]`);
     if (!button) return;
-    const left = button.offsetLeft - track.clientWidth / 2 + button.clientWidth / 2;
-    track.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    const trackBox = track.getBoundingClientRect();
+    const btnBox = button.getBoundingClientRect();
+    const pad = 12;
+    let next = track.scrollLeft;
+    if (btnBox.left < trackBox.left + pad) {
+      next -= trackBox.left + pad - btnBox.left;
+    } else if (btnBox.right > trackBox.right - pad) {
+      next += btnBox.right - (trackBox.right - pad);
+    } else {
+      return;
+    }
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    track.scrollTo({ left: Math.max(0, next), behavior: reduce ? "auto" : "smooth" });
   }, [active]);
 
   const jump = (id) => {
-    const target = document.getElementById(`menu-${id}`);
-    if (!target) return;
+    const dest = sectionTop(id);
+    if (dest == null) return;
     setActive(id);
-    lockRef.current = Date.now() + 900;
-    const top = target.getBoundingClientRect().top + window.scrollY - STICKY_OFFSET + 6;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    window.setTimeout(() => {
-      lockRef.current = 0;
-      sync();
-    }, 950);
+    lockRef.current = true;
+    targetRef.current = id;
+    window.clearTimeout(unlockTimer.current);
+    const top = Math.max(0, dest - stickyOffset());
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    // Fallback if scrollend never fires (older Safari) — release only after motion stops.
+    const started = Date.now();
+    let lastY = window.scrollY;
+    let still = 0;
+    const watch = () => {
+      if (!lockRef.current || targetRef.current !== id) return;
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 1) still += 1;
+      else still = 0;
+      lastY = y;
+      const want = Math.max(0, (sectionTop(id) ?? dest) - stickyOffset());
+      if ((Math.abs(y - want) <= 3 && still >= 2) || still >= 8 || Date.now() - started > 4000) {
+        lockRef.current = false;
+        targetRef.current = null;
+        setActive(id);
+        return;
+      }
+      unlockTimer.current = window.setTimeout(watch, 80);
+    };
+    unlockTimer.current = window.setTimeout(watch, 120);
   };
 
   return (

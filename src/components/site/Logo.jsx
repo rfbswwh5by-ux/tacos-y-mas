@@ -1,11 +1,45 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 
+function scrollToTop() {
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
 export default function Logo({ light = false, compact = false, src = "" }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  const onClick = (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    // Already on the home page: the router link would do nothing, so scroll up.
+    if (pathname === "/") {
+      event.preventDefault();
+      scrollToTop();
+      return;
+    }
+    // Going home from another page: land at the top even if scroll restoration
+    // would otherwise put the home page back where it was left.
+    const started = Date.now();
+    const settle = () => {
+      if (window.location.pathname === "/") {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        // Scroll restoration can run a moment after the route commits.
+        window.setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: "auto" }), 60);
+        window.setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: "auto" }), 180);
+        return;
+      }
+      if (Date.now() - started < 2000) window.requestAnimationFrame(settle);
+    };
+    window.requestAnimationFrame(settle);
+  };
+
   return (
     <Link
       to="/"
       aria-label="Tacos Y Mas home"
+      onClick={onClick}
       className={`group inline-flex flex-col leading-none ${light ? "text-cream" : "text-foreground"}`}
     >
       {src ? (
