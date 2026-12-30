@@ -1,0 +1,283 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Earth & Fire palette */
+    --background: 38 45% 96%; /* Maiz cream */
+    --foreground: 0 0% 5%; /* Obsidian */
+    --card: 40 46% 98%;
+    --card-foreground: 0 0% 5%;
+    --popover: 40 46% 98%;
+    --popover-foreground: 0 0% 5%;
+    --primary: 7 76% 46%; /* Chile arbol red */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 164 37% 26%; /* Agave verde */
+    --secondary-foreground: 38 45% 96%;
+    --muted: 36 22% 90%;
+    --muted-foreground: 28 8% 36%;
+    --accent: 36 86% 57%; /* Marigold */
+    --accent-foreground: 0 0% 8%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 34 16% 84%;
+    --input: 34 16% 84%;
+    --ring: 164 37% 26%;
+    --radius: 0.75rem;
+
+    --ink: 0 0% 5%;
+    --ink-soft: 28 7% 30%;
+    --chile: 7 76% 46%;
+    --agave: 164 37% 26%;
+    --marigold: 36 86% 57%;
+    --cream: 38 45% 96%;
+
+    --chart-1: 7 76% 46%;
+    --chart-2: 164 37% 26%;
+    --chart-3: 36 86% 57%;
+    --chart-4: 28 40% 40%;
+    --chart-5: 0 0% 20%;
+
+    --font-display: "Anton", "Arial Narrow", ui-sans-serif, sans-serif;
+    --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Anton", "Arial Narrow", ui-sans-serif, sans-serif;
+
+    --sidebar-background: 38 45% 96%;
+    --sidebar-foreground: 0 0% 5%;
+    --sidebar-primary: 7 76% 46%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 36 22% 90%;
+    --sidebar-accent-foreground: 0 0% 5%;
+    --sidebar-border: 34 16% 84%;
+    --sidebar-ring: 164 37% 26%;
+  }
+
+  .dark {
+    --background: 0 0% 5%;
+    --foreground: 38 45% 96%;
+    --card: 0 0% 8%;
+    --card-foreground: 38 45% 96%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 38 45% 96%;
+    --primary: 7 76% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 164 37% 34%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 36 10% 68%;
+    --accent: 36 86% 57%;
+    --accent-foreground: 0 0% 8%;
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 36 86% 57%;
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 38 45% 96%;
+    --sidebar-primary: 7 76% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 14%;
+    --sidebar-accent-foreground: 38 45% 96%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 36 86% 57%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "kern" 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+    line-height: 0.92;
+  }
+
+  ::selection {
+    background: hsl(var(--marigold));
+    color: hsl(var(--ink));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--agave));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.95rem 1.65rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease,
+      color 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-solid {
+    background: hsl(var(--primary));
+    color: #fff;
+    box-shadow: 0 16px 32px -16px rgba(214, 52, 29, 0.85);
+  }
+
+  .btn-solid:hover {
+    background: hsl(7 76% 39%);
+    transform: translateY(-2px);
+  }
+
+  .btn-solid:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .btn-line {
+    border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+    color: currentColor;
+  }
+
+  .btn-line:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .btn-line:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .eyebrow {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .card-soft {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-radius: 1rem;
+    box-shadow: 0 24px 48px -32px rgba(13, 13, 13, 0.45);
+  }
+}
+
+@layer utilities {
+  .grain-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  }
+
+  .picado {
+    height: 12px;
+    color: hsl(var(--border));
+    background-image: radial-gradient(
+      circle at 50% 0,
+      transparent 7px,
+      currentColor 7px 8px,
+      transparent 8px
+    );
+    background-size: 22px 12px;
+    background-repeat: repeat-x;
+  }
+
+  .hero-zoom {
+    animation: heroZoom 20s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.13);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-zoom {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  * {
+    opacity: 1 !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  section {
+    break-inside: avoid;
+  }
+
+  .print-sheet {
+    column-count: 2;
+    column-gap: 26px;
+  }
+
+  .print-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+@page {
+  size: letter portrait;
+  margin: 0.5in;
+}
